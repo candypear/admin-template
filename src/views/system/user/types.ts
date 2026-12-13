@@ -10,7 +10,8 @@ export interface UserItem {
   roleIds: string[]
   roleNames: string[]
   status: number
-  createdAt: string
+  createTime: string
+  updateTime?: string
   remark?: string
 }
 
@@ -18,8 +19,8 @@ export interface UserQuery {
   keyword?: string
   status?: number | null
   deptId?: string | null
-  page?: number
-  pageSize?: number
+  current?: number
+  size?: number
 }
 
 export interface UserForm {

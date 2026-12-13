@@ -2,7 +2,7 @@ export interface ResponseAdapterConfig {
   codeField: string
   dataField: string
   messageField: string
-  traceIdField: string
+  traceIdField?: string
   successCode: number | string
 }
 
@@ -108,20 +108,19 @@ export const apiConfig: ApiConfig = {
     codeField: 'code',
     dataField: 'data',
     messageField: 'message',
-    traceIdField: 'traceId',
-    successCode: 0,
+    successCode: 200,
   },
   authEndpoints: {
-    login: '/api/v1/auth/login',
-    refresh: '/api/v1/auth/refresh',
-    logout: '/api/v1/auth/logout',
-    profile: '/api/v1/auth/profile',
-    menus: '/api/v1/auth/menus',
+    login: '/api/auth/login',
+    refresh: '/api/auth/refresh',
+    logout: '/api/auth/logout',
+    profile: '/api/auth/profile',
+    menus: '/api/auth/menus',
     accessTokenField: 'accessToken',
     refreshTokenField: 'refreshToken',
   },
   uploadMode: 'mock',
-  uploadUrl: '/api/v1/files/upload',
-  presignUrl: '/api/v1/files/presign',
+  uploadUrl: '/api/files/upload',
+  presignUrl: '/api/files/presign',
   uploadAdapter: defaultUploadAdapter,
 }

@@ -81,8 +81,8 @@ const router = useRouter()
 const loading = ref(false)
 const rows = ref<T[]>([]) as { value: T[] }
 const total = ref(0)
-const page = ref(1)
-const pageSize = ref(20)
+const current = ref(1)
+const size = ref(20)
 const density = ref<'small' | 'medium' | 'large'>('medium')
 const searchExpanded = ref(false)
 const checkedRowKeys = ref<DataTableRowKey[]>([])
@@ -112,10 +112,10 @@ function initQueryForm() {
     }
   }
   if (props.syncUrl) {
-    const urlPage = Number(route.query.page)
-    const urlSize = Number(route.query.pageSize)
-    if (urlPage > 0) page.value = urlPage
-    if (urlSize > 0) pageSize.value = urlSize
+    const urlCurrent = Number(route.query.current ?? route.query.page)
+    const urlSize = Number(route.query.size ?? route.query.pageSize)
+    if (urlCurrent > 0) current.value = urlCurrent
+    if (urlSize > 0) size.value = urlSize
   }
 }
 
@@ -188,8 +188,8 @@ const selectedRows = computed(() => {
 function buildParams() {
   const params: Record<string, unknown> = {
     ...props.initialParams,
-    page: page.value,
-    pageSize: pageSize.value,
+    current: current.value,
+    size: size.value,
   }
   for (const [k, v] of Object.entries(queryForm)) {
     if (v !== null && v !== undefined && v !== '') {
@@ -202,8 +202,8 @@ function buildParams() {
 function syncUrlQuery() {
   if (!props.syncUrl) return
   const nextQuery: Record<string, string> = {}
-  if (page.value > 1) nextQuery.page = String(page.value)
-  if (pageSize.value !== 20) nextQuery.pageSize = String(pageSize.value)
+  if (current.value > 1) nextQuery.current = String(current.value)
+  if (size.value !== 20) nextQuery.size = String(size.value)
   for (const schema of props.searchSchemas) {
     const val = queryForm[schema.key]
     if (val !== null && val !== undefined && val !== '' && !Array.isArray(val)) {
@@ -219,13 +219,13 @@ async function fetchData() {
     syncUrlQuery()
     const res = await props.request(buildParams())
     // 防空页回退逻辑：删除当前页最后一条后若页码>1且列表为空，自动回退上一页
-    if (res.list.length === 0 && page.value > 1 && res.total > 0) {
-      page.value = Math.max(1, page.value - 1)
+    if (res.records.length === 0 && current.value > 1 && res.total > 0) {
+      current.value = Math.max(1, current.value - 1)
       const retry = await props.request(buildParams())
-      rows.value = retry.list
+      rows.value = retry.records
       total.value = retry.total
     } else {
-      rows.value = res.list
+      rows.value = res.records
       total.value = res.total
     }
   } finally {
@@ -234,7 +234,7 @@ async function fetchData() {
 }
 
 function handleSearch() {
-  page.value = 1
+  current.value = 1
   void fetchData()
 }
 
@@ -242,7 +242,7 @@ function handleReset() {
   for (const schema of props.searchSchemas) {
     queryForm[schema.key] = null
   }
-  page.value = 1
+  current.value = 1
   void fetchData()
 }
 
@@ -255,7 +255,7 @@ function reload() {
 }
 
 function resetAndReload() {
-  page.value = 1
+  current.value = 1
   clearSelection()
   void fetchData()
 }
@@ -468,8 +468,8 @@ defineExpose({
       <div v-if="pagination" class="flex flex-wrap items-center justify-between gap-3 pt-1 mt-auto">
         <span class="text-xs text-fg-muted tabular-nums">共 {{ total }} 条</span>
         <NPagination
-          v-model:page="page"
-          v-model:page-size="pageSize"
+          v-model:page="current"
+          v-model:page-size="size"
           :item-count="total"
           :page-sizes="[10, 20, 50, 100]"
           show-size-picker
@@ -477,7 +477,7 @@ defineExpose({
           @update:page="fetchData()"
           @update:page-size="
             () => {
-              page = 1
+              current = 1
               fetchData()
             }
           "

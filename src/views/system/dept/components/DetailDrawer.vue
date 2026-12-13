@@ -42,7 +42,7 @@ const emit = defineEmits<{
         <DictTag code="sys_common_status" :value="record.status" />
       </NDescriptionsItem>
       <NDescriptionsItem label="创建时间">
-        <span class="tabular-nums">{{ record.createdAt }}</span>
+        <span class="tabular-nums">{{ record.createTime }}</span>
       </NDescriptionsItem>
       <NDescriptionsItem label="职能说明" :span="2">
         {{ record.remark || '暂无说明' }}

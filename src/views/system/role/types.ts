@@ -13,14 +13,15 @@ export interface RoleItem {
   memberCount: number
   isSuper?: boolean
   remark?: string
-  createdAt: string
+  createTime: string
+  updateTime?: string
 }
 
 export interface RoleQuery {
   keyword?: string
   status?: number | null
-  page?: number
-  pageSize?: number
+  current?: number
+  size?: number
 }
 
 export interface RoleForm {

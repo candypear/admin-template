@@ -74,10 +74,10 @@ const columns: ProTableColumn<MessageManageItem>[] = [
     },
   },
   {
-    key: 'createdAt',
+    key: 'createTime',
     title: '发送时间',
     width: 150,
-    render: (row) => h('span', { class: 'tabular-nums text-fg-muted' }, row.createdAt),
+    render: (row) => h('span', { class: 'tabular-nums text-fg-muted' }, row.createTime),
   },
   {
     key: 'status',
@@ -246,7 +246,7 @@ async function handlePublishSubmit() {
                     <p class="mt-1 text-xs text-fg-muted">{{ item.summary }}</p>
                   </div>
                 </div>
-                <span class="shrink-0 text-xs text-fg-muted tabular-nums">{{ item.createdAt }}</span>
+                <span class="shrink-0 text-xs text-fg-muted tabular-nums">{{ item.createTime }}</span>
               </div>
             </div>
           </div>
@@ -313,7 +313,7 @@ async function handlePublishSubmit() {
             <div class="text-xs text-fg-muted">消息正文</div>
             <p class="leading-6 text-fg">{{ currentMessage.content }}</p>
             <div class="pt-1 text-xs text-fg-muted tabular-nums">
-              发送人：{{ currentMessage.senderName }} · 范围：{{ currentMessage.targetLabel }} · {{ currentMessage.createdAt }}
+              发送人：{{ currentMessage.senderName }} · 范围：{{ currentMessage.targetLabel }} · {{ currentMessage.createTime }}
             </div>
           </div>
 

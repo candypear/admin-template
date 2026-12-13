@@ -19,7 +19,7 @@ export default {
     more: 'More',
     actions: 'Actions',
     status: 'Status',
-    createdAt: 'Created At',
+    createTime: 'Created At',
     updatedAt: 'Updated At',
     backHome: 'Back to Dashboard',
     backPrev: 'Go Back',

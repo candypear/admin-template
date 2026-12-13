@@ -22,12 +22,13 @@ import {
 } from './db'
 
 function ok<T>(data: T, config: AxiosRequestConfig): AxiosResponse {
+  const cloned =
+    data === undefined || data === null ? data : (JSON.parse(JSON.stringify(data)) as T)
   return {
     data: {
-      code: 0,
-      data,
-      message: 'ok',
-      traceId: `tr_${Math.random().toString(36).slice(2, 10)}`,
+      code: 200,
+      message: '操作成功',
+      data: cloned,
     },
     status: 200,
     statusText: 'OK',
@@ -36,16 +37,15 @@ function ok<T>(data: T, config: AxiosRequestConfig): AxiosResponse {
   }
 }
 
-function fail(status: number, message: string, config: AxiosRequestConfig): AxiosResponse {
+function fail(code: number, message: string, config: AxiosRequestConfig): AxiosResponse {
   return {
     data: {
-      code: status,
-      data: null,
+      code,
       message,
-      traceId: `tr_${Math.random().toString(36).slice(2, 10)}`,
+      data: null,
     },
-    status,
-    statusText: message,
+    status: 200,
+    statusText: 'OK',
     headers: {},
     config: config as AxiosResponse['config'],
   }
@@ -131,7 +131,7 @@ export async function mockRequestHandler(config: AxiosRequestConfig): Promise<Ax
   }
 
   // ==================== Auth & Profile ====================
-  if (path === '/api/v1/auth/login' && method === 'POST') {
+  if (path === '/api/auth/login' && method === 'POST') {
     const username = String(body.username || 'admin')
     currentDemoUsername = username === 'operator' ? 'operator' : 'admin'
     const profile = getDemoUserProfile(currentDemoUsername)
@@ -145,7 +145,7 @@ export async function mockRequestHandler(config: AxiosRequestConfig): Promise<Ax
     )
   }
 
-  if (path === '/api/v1/auth/refresh' && method === 'POST') {
+  if (path === '/api/auth/refresh' && method === 'POST') {
     const rt = String(body.refreshToken || '')
     if (!rt) return fail(401, 'RefreshToken 无效', config)
     const userTag = rt.includes('operator') ? 'operator' : 'admin'
@@ -158,35 +158,35 @@ export async function mockRequestHandler(config: AxiosRequestConfig): Promise<Ax
     )
   }
 
-  if (path === '/api/v1/auth/logout' && method === 'POST') {
+  if (path === '/api/auth/logout' && method === 'POST') {
     return ok(null, config)
   }
 
-  if (path === '/api/v1/auth/profile' && method === 'GET') {
+  if (path === '/api/auth/profile' && method === 'GET') {
     const profile = getDemoUserProfile(currentDemoUsername)
     return ok({ user: profile.user, permissions: profile.permissions }, config)
   }
 
-  if (path === '/api/v1/auth/profile' && method === 'PUT') {
+  if (path === '/api/auth/profile' && method === 'PUT') {
     const profile = getDemoUserProfile(currentDemoUsername)
     return ok({ ...profile.user, ...body }, config)
   }
 
-  if (path === '/api/v1/auth/password' && method === 'PUT') {
+  if (path === '/api/auth/password' && method === 'PUT') {
     return ok(true, config)
   }
 
-  if (path === '/api/v1/auth/login-logs' && method === 'GET') {
+  if (path === '/api/auth/login-logs' && method === 'GET') {
     return ok(mockLoginLogs, config)
   }
 
-  if (path === '/api/v1/auth/menus' && method === 'GET') {
+  if (path === '/api/auth/menus' && method === 'GET') {
     const profile = getDemoUserProfile(currentDemoUsername)
     return ok(profile.menus, config)
   }
 
   // ==================== Dict ====================
-  if (path.startsWith('/api/v1/dicts/items/by-code/') && method === 'GET') {
+  if (path.startsWith('/api/dicts/items/by-code/') && method === 'GET') {
     const code = decodeURIComponent(path.split('/').pop() || '')
     const items = mockDictItems
       .filter((i) => i.dictCode === code)
@@ -194,7 +194,7 @@ export async function mockRequestHandler(config: AxiosRequestConfig): Promise<Ax
     return ok(items, config)
   }
 
-  if (path === '/api/v1/dicts/types' && method === 'GET') {
+  if (path === '/api/dicts/types' && method === 'GET') {
     const kw = String(params.keyword || '').trim().toLowerCase()
     const list = mockDictTypes.filter(
       (t) => !kw || t.name.toLowerCase().includes(kw) || t.code.toLowerCase().includes(kw),
@@ -202,7 +202,7 @@ export async function mockRequestHandler(config: AxiosRequestConfig): Promise<Ax
     return ok(list, config)
   }
 
-  if (path === '/api/v1/dicts/types' && method === 'POST') {
+  if (path === '/api/dicts/types' && method === 'POST') {
     const created: MockDictType = {
       id: `dt-${Date.now()}`,
       name: String(body.name || ''),
@@ -215,7 +215,7 @@ export async function mockRequestHandler(config: AxiosRequestConfig): Promise<Ax
     return ok(created, config)
   }
 
-  if (path.startsWith('/api/v1/dicts/types/') && method === 'PUT') {
+  if (path.startsWith('/api/dicts/types/') && method === 'PUT') {
     const id = path.split('/').pop()
     const target = mockDictTypes.find((t) => t.id === id)
     if (!target) return fail(404, '字典类型不存在', config)
@@ -223,7 +223,7 @@ export async function mockRequestHandler(config: AxiosRequestConfig): Promise<Ax
     return ok(target, config)
   }
 
-  if (path.startsWith('/api/v1/dicts/types/') && method === 'DELETE') {
+  if (path.startsWith('/api/dicts/types/') && method === 'DELETE') {
     const id = path.split('/').pop()
     const idx = mockDictTypes.findIndex((t) => t.id === id)
     if (idx === -1) return fail(404, '字典类型不存在', config)
@@ -232,7 +232,7 @@ export async function mockRequestHandler(config: AxiosRequestConfig): Promise<Ax
     return ok(null, config)
   }
 
-  if (path === '/api/v1/dicts/items' && method === 'GET') {
+  if (path === '/api/dicts/items' && method === 'GET') {
     const code = String(params.dictCode || '')
     const kw = String(params.keyword || '').trim().toLowerCase()
     const statusFilter = params.status !== undefined && params.status !== null && params.status !== '' ? Number(params.status) : null
@@ -244,7 +244,7 @@ export async function mockRequestHandler(config: AxiosRequestConfig): Promise<Ax
     return ok(list, config)
   }
 
-  if (path === '/api/v1/dicts/items' && method === 'POST') {
+  if (path === '/api/dicts/items' && method === 'POST') {
     const created = {
       id: `di-${Date.now()}`,
       dictCode: String(body.dictCode || ''),
@@ -259,7 +259,7 @@ export async function mockRequestHandler(config: AxiosRequestConfig): Promise<Ax
     return ok(created, config)
   }
 
-  if (path === '/api/v1/dicts/items/reorder' && method === 'PUT') {
+  if (path === '/api/dicts/items/reorder' && method === 'PUT') {
     const ids = (body.ids || []) as string[]
     ids.forEach((id, idx) => {
       const item = mockDictItems.find((i) => i.id === id)
@@ -268,7 +268,7 @@ export async function mockRequestHandler(config: AxiosRequestConfig): Promise<Ax
     return ok(true, config)
   }
 
-  if (path.startsWith('/api/v1/dicts/items/') && method === 'PUT') {
+  if (path.startsWith('/api/dicts/items/') && method === 'PUT') {
     const id = path.split('/').pop()
     const target = mockDictItems.find((i) => i.id === id)
     if (!target) return fail(404, '字典项不存在', config)
@@ -276,7 +276,7 @@ export async function mockRequestHandler(config: AxiosRequestConfig): Promise<Ax
     return ok(target, config)
   }
 
-  if (path.startsWith('/api/v1/dicts/items/') && method === 'DELETE') {
+  if (path.startsWith('/api/dicts/items/') && method === 'DELETE') {
     const id = path.split('/').pop()
     const idx = mockDictItems.findIndex((i) => i.id === id)
     if (idx >= 0) mockDictItems.splice(idx, 1)
@@ -284,7 +284,7 @@ export async function mockRequestHandler(config: AxiosRequestConfig): Promise<Ax
   }
 
   // ==================== Users ====================
-  if (path === '/api/v1/users/quick-search' && method === 'GET') {
+  if (path === '/api/users/quick-search' && method === 'GET') {
     const kw = String(params.keyword || '').trim().toLowerCase()
     const list = mockUsers
       .filter((u) => !kw || u.name.toLowerCase().includes(kw) || u.phone.includes(kw) || u.username.toLowerCase().includes(kw))
@@ -300,12 +300,12 @@ export async function mockRequestHandler(config: AxiosRequestConfig): Promise<Ax
     return ok(list, config)
   }
 
-  if (path === '/api/v1/users/export' && method === 'POST') {
+  if (path === '/api/users/export' && method === 'POST') {
     const cols = (body.columns || [
       { key: 'name', title: '用户姓名' },
       { key: 'phone', title: '手机号码' },
       { key: 'deptName', title: '所属科室' },
-      { key: 'createdAt', title: '创建时间' },
+      { key: 'createTime', title: '创建时间' },
     ]) as Array<{ key: string; title: string }>
     const header = cols.map((c) => c.title).join(',')
     const lines = mockUsers.map((u) =>
@@ -325,7 +325,7 @@ export async function mockRequestHandler(config: AxiosRequestConfig): Promise<Ax
     }
   }
 
-  if (path === '/api/v1/users/import' && method === 'POST') {
+  if (path === '/api/users/import' && method === 'POST') {
     const taskId = `task_imp_${Math.random().toString(36).slice(2, 8)}`
     const rows = (body.rows || []) as Record<string, string>[]
     mockImportTasks.set(taskId, {
@@ -346,7 +346,7 @@ export async function mockRequestHandler(config: AxiosRequestConfig): Promise<Ax
     return ok({ taskId }, config)
   }
 
-  if (path.startsWith('/api/v1/users/import/') && method === 'GET') {
+  if (path.startsWith('/api/users/import/') && method === 'GET') {
     const taskId = path.split('/').pop() || ''
     const task = mockImportTasks.get(taskId)
     if (!task) return fail(404, '导入任务不存在', config)
@@ -390,7 +390,7 @@ export async function mockRequestHandler(config: AxiosRequestConfig): Promise<Ax
             roleIds: ['r-user'],
             roleNames: ['普通用户'],
             status: 1,
-            createdAt: new Date().toISOString().slice(0, 16).replace('T', ' '),
+            createTime: new Date().toISOString().slice(0, 16).replace('T', ' '),
           })
         }
       })
@@ -413,7 +413,7 @@ export async function mockRequestHandler(config: AxiosRequestConfig): Promise<Ax
     return ok(task.progress, config)
   }
 
-  if (path === '/api/v1/users/batch-roles' && method === 'POST') {
+  if (path === '/api/users/batch-roles' && method === 'POST') {
     const userIds = (body.userIds || []) as string[]
     const roleIds = (body.roleIds || []) as string[]
     const mode = (body.mode || 'replace') as 'append' | 'replace'
@@ -426,12 +426,12 @@ export async function mockRequestHandler(config: AxiosRequestConfig): Promise<Ax
     return ok(true, config)
   }
 
-  if (path === '/api/v1/users' && method === 'GET') {
+  if (path === '/api/users' && method === 'GET') {
     const kw = String(params.keyword || '').trim().toLowerCase()
     const status = params.status !== undefined && params.status !== null && params.status !== '' ? Number(params.status) : null
     const deptId = params.deptId ? String(params.deptId) : null
-    const page = Number(params.page || 1)
-    const pageSize = Number(params.pageSize || 20)
+    const current = Number(params.current || 1)
+    const size = Number(params.size || 20)
 
     const filtered = mockUsers.filter((u) => {
       if (kw && !u.name.toLowerCase().includes(kw) && !u.phone.includes(kw) && !u.username.toLowerCase().includes(kw)) {
@@ -442,19 +442,19 @@ export async function mockRequestHandler(config: AxiosRequestConfig): Promise<Ax
       return true
     })
 
-    const start = (page - 1) * pageSize
+    const start = (current - 1) * size
     return ok(
       {
-        list: filtered.slice(start, start + pageSize),
+        records: filtered.slice(start, start + size),
         total: filtered.length,
-        page,
-        pageSize,
+        current,
+        size,
       },
       config,
     )
   }
 
-  if (path === '/api/v1/users' && method === 'POST') {
+  if (path === '/api/users' && method === 'POST') {
     const dept = mockDepts.find((d) => d.id === body.deptId)
     const roleIds = (body.roleIds || ['r-user']) as string[]
     const created: MockUser = {
@@ -470,13 +470,13 @@ export async function mockRequestHandler(config: AxiosRequestConfig): Promise<Ax
       roleNames: roleIds.map((id) => mockRoles.find((r) => r.id === id)?.name || id),
       status: Number(body.status ?? 1),
       remark: body.remark,
-      createdAt: new Date().toISOString().slice(0, 16).replace('T', ' '),
+      createTime: new Date().toISOString().slice(0, 16).replace('T', ' '),
     }
     mockUsers.unshift(created)
     return ok(created, config)
   }
 
-  if (path === '/api/v1/users/batch' && method === 'DELETE') {
+  if (path === '/api/users/batch' && method === 'DELETE') {
     const ids = (body.ids || []) as string[]
     for (let i = mockUsers.length - 1; i >= 0; i--) {
       if (ids.includes(mockUsers[i]!.id) && mockUsers[i]!.username !== 'admin') {
@@ -486,13 +486,13 @@ export async function mockRequestHandler(config: AxiosRequestConfig): Promise<Ax
     return ok(null, config)
   }
 
-  if (path.startsWith('/api/v1/users/') && method === 'GET') {
+  if (path.startsWith('/api/users/') && method === 'GET') {
     const id = path.split('/').pop()
     const found = mockUsers.find((u) => u.id === id)
     return found ? ok(found, config) : fail(404, '用户不存在', config)
   }
 
-  if (path.startsWith('/api/v1/users/') && method === 'PUT') {
+  if (path.startsWith('/api/users/') && method === 'PUT') {
     const id = path.split('/').pop()
     const target = mockUsers.find((u) => u.id === id)
     if (!target) return fail(404, '用户不存在', config)
@@ -504,7 +504,7 @@ export async function mockRequestHandler(config: AxiosRequestConfig): Promise<Ax
     return ok(target, config)
   }
 
-  if (path.startsWith('/api/v1/users/') && method === 'DELETE') {
+  if (path.startsWith('/api/users/') && method === 'DELETE') {
     const id = path.split('/').pop()
     const idx = mockUsers.findIndex((u) => u.id === id)
     if (idx >= 0) {
@@ -515,7 +515,7 @@ export async function mockRequestHandler(config: AxiosRequestConfig): Promise<Ax
   }
 
   // ==================== Roles ====================
-  if (path === '/api/v1/roles' && method === 'GET') {
+  if (path === '/api/roles' && method === 'GET') {
     const kw = String(params.keyword || '').trim().toLowerCase()
     const status = params.status !== undefined && params.status !== null && params.status !== '' ? Number(params.status) : null
     const list = mockRoles
@@ -525,10 +525,10 @@ export async function mockRequestHandler(config: AxiosRequestConfig): Promise<Ax
         ...r,
         memberCount: mockUsers.filter((u) => u.roleIds.includes(r.id)).length,
       }))
-    return ok({ list, total: list.length, page: 1, pageSize: 20 }, config)
+    return ok({ records: list, total: list.length, current: 1, size: 20 }, config)
   }
 
-  if (path === '/api/v1/roles' && method === 'POST') {
+  if (path === '/api/roles' && method === 'POST') {
     const created: MockRole = {
       id: `r-${Date.now()}`,
       name: String(body.name || ''),
@@ -541,14 +541,14 @@ export async function mockRequestHandler(config: AxiosRequestConfig): Promise<Ax
       permissionCodes: [],
       memberCount: 0,
       remark: body.remark,
-      createdAt: new Date().toISOString().slice(0, 16).replace('T', ' '),
+      createTime: new Date().toISOString().slice(0, 16).replace('T', ' '),
     }
     mockRoles.push(created)
     return ok(created, config)
   }
 
-  if (path.match(/^\/api\/v1\/roles\/[^/]+\/permissions$/) && method === 'PUT') {
-    const id = path.split('/')[4]
+  if (path.match(/^\/api\/roles\/[^/]+\/permissions$/) && method === 'PUT') {
+    const id = path.split('/')[3]
     const role = mockRoles.find((r) => r.id === id)
     if (!role) return fail(404, '角色不存在', config)
     role.menuIds = body.menuIds ?? role.menuIds
@@ -558,14 +558,14 @@ export async function mockRequestHandler(config: AxiosRequestConfig): Promise<Ax
     return ok(role, config)
   }
 
-  if (path.match(/^\/api\/v1\/roles\/[^/]+\/members$/) && method === 'GET') {
-    const id = path.split('/')[4]
+  if (path.match(/^\/api\/roles\/[^/]+\/members$/) && method === 'GET') {
+    const id = path.split('/')[3]
     const members = mockUsers.filter((u) => u.roleIds.includes(id || ''))
     return ok(members, config)
   }
 
-  if (path.match(/^\/api\/v1\/roles\/[^/]+\/members$/) && method === 'POST') {
-    const id = path.split('/')[4] || ''
+  if (path.match(/^\/api\/roles\/[^/]+\/members$/) && method === 'POST') {
+    const id = path.split('/')[3] || ''
     const userIds = (body.userIds || []) as string[]
     const role = mockRoles.find((r) => r.id === id)
     for (const u of mockUsers) {
@@ -577,10 +577,10 @@ export async function mockRequestHandler(config: AxiosRequestConfig): Promise<Ax
     return ok(true, config)
   }
 
-  if (path.match(/^\/api\/v1\/roles\/[^/]+\/members\/[^/]+$/) && method === 'DELETE') {
+  if (path.match(/^\/api\/roles\/[^/]+\/members\/[^/]+$/) && method === 'DELETE') {
     const parts = path.split('/')
-    const roleId = parts[4] || ''
-    const userId = parts[6] || ''
+    const roleId = parts[3] || ''
+    const userId = parts[5] || ''
     const user = mockUsers.find((u) => u.id === userId)
     const role = mockRoles.find((r) => r.id === roleId)
     if (user) {
@@ -590,7 +590,7 @@ export async function mockRequestHandler(config: AxiosRequestConfig): Promise<Ax
     return ok(true, config)
   }
 
-  if (path.startsWith('/api/v1/roles/') && method === 'PUT') {
+  if (path.startsWith('/api/roles/') && method === 'PUT') {
     const id = path.split('/').pop()
     const target = mockRoles.find((r) => r.id === id)
     if (!target) return fail(404, '角色不存在', config)
@@ -598,7 +598,7 @@ export async function mockRequestHandler(config: AxiosRequestConfig): Promise<Ax
     return ok(target, config)
   }
 
-  if (path.startsWith('/api/v1/roles/') && method === 'DELETE') {
+  if (path.startsWith('/api/roles/') && method === 'DELETE') {
     const id = path.split('/').pop()
     const idx = mockRoles.findIndex((r) => r.id === id)
     if (idx >= 0) {
@@ -609,7 +609,7 @@ export async function mockRequestHandler(config: AxiosRequestConfig): Promise<Ax
   }
 
   // ==================== Depts ====================
-  if (path === '/api/v1/depts/quick-search' && method === 'GET') {
+  if (path === '/api/depts/quick-search' && method === 'GET') {
     const kw = String(params.keyword || '').trim().toLowerCase()
     const list = mockDepts
       .filter((d) => !kw || d.name.toLowerCase().includes(kw) || d.leaderName.toLowerCase().includes(kw))
@@ -624,7 +624,7 @@ export async function mockRequestHandler(config: AxiosRequestConfig): Promise<Ax
     return ok(list, config)
   }
 
-  if (path === '/api/v1/depts' && method === 'GET') {
+  if (path === '/api/depts' && method === 'GET') {
     const withCounts = mockDepts.map((d) => {
       const directCount = mockUsers.filter((u) => u.deptId === d.id).length
       const baseMemberCount = d.id === 'd-root' ? 186 : d.id === 'd-clinical' ? 92 : d.id === 'd-tech' ? 54 : d.id === 'd-admin' ? 40 : 24 + directCount
@@ -636,7 +636,7 @@ export async function mockRequestHandler(config: AxiosRequestConfig): Promise<Ax
     return ok(withCounts, config)
   }
 
-  if (path === '/api/v1/depts' && method === 'POST') {
+  if (path === '/api/depts' && method === 'POST') {
     const created: MockDept = {
       id: `d-${Date.now()}`,
       parentId: body.parentId ?? 'd-root',
@@ -648,13 +648,13 @@ export async function mockRequestHandler(config: AxiosRequestConfig): Promise<Ax
       status: Number(body.status ?? 1),
       deptType: String(body.deptType || 'medical'),
       remark: body.remark,
-      createdAt: new Date().toISOString().slice(0, 16).replace('T', ' '),
+      createTime: new Date().toISOString().slice(0, 16).replace('T', ' '),
     }
     mockDepts.push(created)
     return ok(created, config)
   }
 
-  if (path.startsWith('/api/v1/depts/') && method === 'PUT') {
+  if (path.startsWith('/api/depts/') && method === 'PUT') {
     const id = path.split('/').pop()
     const target = mockDepts.find((d) => d.id === id)
     if (!target) return fail(404, '科室不存在', config)
@@ -663,7 +663,7 @@ export async function mockRequestHandler(config: AxiosRequestConfig): Promise<Ax
     return ok(target, config)
   }
 
-  if (path.startsWith('/api/v1/depts/') && method === 'DELETE') {
+  if (path.startsWith('/api/depts/') && method === 'DELETE') {
     const id = path.split('/').pop()
     const hasChild = mockDepts.some((d) => d.parentId === id)
     if (hasChild) return fail(400, '存在下级科室，请先移除或迁移子节点', config)
@@ -675,11 +675,11 @@ export async function mockRequestHandler(config: AxiosRequestConfig): Promise<Ax
   }
 
   // ==================== Menus ====================
-  if (path === '/api/v1/menus' && method === 'GET') {
+  if (path === '/api/menus' && method === 'GET') {
     return ok(mockMenus, config)
   }
 
-  if (path === '/api/v1/menus' && method === 'POST') {
+  if (path === '/api/menus' && method === 'POST') {
     const created: MenuNode = {
       id: `m-${Date.now()}`,
       parentId: body.parentId || null,
@@ -707,7 +707,7 @@ export async function mockRequestHandler(config: AxiosRequestConfig): Promise<Ax
     return ok(created, config)
   }
 
-  if (path.startsWith('/api/v1/menus/') && method === 'PUT') {
+  if (path.startsWith('/api/menus/') && method === 'PUT') {
     const id = path.split('/').pop() || ''
     const target = findMenuById(mockMenus, id)
     if (!target) return fail(404, '菜单不存在', config)
@@ -715,18 +715,18 @@ export async function mockRequestHandler(config: AxiosRequestConfig): Promise<Ax
     return ok(target, config)
   }
 
-  if (path.startsWith('/api/v1/menus/') && method === 'DELETE') {
+  if (path.startsWith('/api/menus/') && method === 'DELETE') {
     const id = path.split('/').pop() || ''
     removeMenuById(mockMenus, id)
     return ok(null, config)
   }
 
   // ==================== Messages ====================
-  if (path === '/api/v1/messages/mine' && method === 'GET') {
-    return ok({ list: mockMyNotices }, config)
+  if (path === '/api/messages/mine' && method === 'GET') {
+    return ok({ records: mockMyNotices }, config)
   }
 
-  if (path === '/api/v1/messages/quick-search' && method === 'GET') {
+  if (path === '/api/messages/quick-search' && method === 'GET') {
     const kw = String(params.keyword || '').trim().toLowerCase()
     const list = mockMessagesAll
       .filter((m) => !kw || m.title.toLowerCase().includes(kw))
@@ -734,35 +734,35 @@ export async function mockRequestHandler(config: AxiosRequestConfig): Promise<Ax
       .map((m) => ({
         id: m.id,
         title: m.title,
-        subtitle: `${m.targetLabel} · ${m.createdAt}`,
+        subtitle: `${m.targetLabel} · ${m.createTime}`,
         path: '/message',
         query: { keyword: m.title },
       }))
     return ok(list, config)
   }
 
-  if (path === '/api/v1/messages/read-all' && method === 'POST') {
+  if (path === '/api/messages/read-all' && method === 'POST') {
     mockMyNotices.forEach((n) => {
       n.read = true
     })
     return ok(true, config)
   }
 
-  if (path === '/api/v1/messages/clear-read' && method === 'DELETE') {
+  if (path === '/api/messages/clear-read' && method === 'DELETE') {
     for (let i = mockMyNotices.length - 1; i >= 0; i--) {
       if (mockMyNotices[i]?.read) mockMyNotices.splice(i, 1)
     }
     return ok(true, config)
   }
 
-  if (path.match(/^\/api\/v1\/messages\/[^/]+\/read$/) && method === 'POST') {
-    const id = path.split('/')[4]
+  if (path.match(/^\/api\/messages\/[^/]+\/read$/) && method === 'POST') {
+    const id = path.split('/')[3]
     const item = mockMyNotices.find((n) => n.id === id)
     if (item) item.read = true
     return ok(true, config)
   }
 
-  if (path === '/api/v1/messages' && method === 'GET') {
+  if (path === '/api/messages' && method === 'GET') {
     const kw = String(params.keyword || '').trim().toLowerCase()
     const category = params.category ? String(params.category) : ''
     const status = params.status ? String(params.status) : ''
@@ -772,10 +772,10 @@ export async function mockRequestHandler(config: AxiosRequestConfig): Promise<Ax
       if (status && m.status !== status) return false
       return true
     })
-    return ok({ list, total: list.length, page: 1, pageSize: 20 }, config)
+    return ok({ records: list, total: list.length, current: 1, size: 20 }, config)
   }
 
-  if (path === '/api/v1/messages' && method === 'POST') {
+  if (path === '/api/messages' && method === 'POST') {
     const created: MockMessageRecord = {
       id: `msg-${Date.now()}`,
       title: String(body.title || ''),
@@ -787,7 +787,7 @@ export async function mockRequestHandler(config: AxiosRequestConfig): Promise<Ax
       totalCount: body.targetType === 'all' ? 186 : 24,
       status: 'sent',
       senderName: '陈明远',
-      createdAt: new Date().toISOString().slice(0, 16).replace('T', ' '),
+      createTime: new Date().toISOString().slice(0, 16).replace('T', ' '),
       unreadUsers: [{ id: 'u-3', name: '李娜', deptName: '神经外科' }],
     }
     mockMessagesAll.unshift(created)
@@ -797,28 +797,28 @@ export async function mockRequestHandler(config: AxiosRequestConfig): Promise<Ax
       summary: created.content.slice(0, 40),
       category: created.category,
       senderName: created.senderName,
-      createdAt: '刚刚',
+      createTime: '刚刚',
       read: false,
       actionPath: '/message',
     })
     return ok(created, config)
   }
 
-  if (path.match(/^\/api\/v1\/messages\/[^/]+\/withdraw$/) && method === 'POST') {
-    const id = path.split('/')[4]
+  if (path.match(/^\/api\/messages\/[^/]+\/withdraw$/) && method === 'POST') {
+    const id = path.split('/')[3]
     const msg = mockMessagesAll.find((m) => m.id === id)
     if (msg) msg.status = 'withdrawn'
     return ok(msg, config)
   }
 
-  if (path.match(/^\/api\/v1\/messages\/[^/]+\/republish$/) && method === 'POST') {
-    const id = path.split('/')[4]
+  if (path.match(/^\/api\/messages\/[^/]+\/republish$/) && method === 'POST') {
+    const id = path.split('/')[3]
     const msg = mockMessagesAll.find((m) => m.id === id)
     if (msg) msg.status = 'sent'
     return ok(msg, config)
   }
 
-  if (path.startsWith('/api/v1/messages/') && method === 'DELETE') {
+  if (path.startsWith('/api/messages/') && method === 'DELETE') {
     const id = path.split('/').pop()
     const idx = mockMessagesAll.findIndex((m) => m.id === id)
     if (idx >= 0) mockMessagesAll.splice(idx, 1)
@@ -826,11 +826,11 @@ export async function mockRequestHandler(config: AxiosRequestConfig): Promise<Ax
   }
 
   // ==================== Articles ====================
-  if (path === '/api/v1/articles/draft' && method === 'GET') {
+  if (path === '/api/articles/draft' && method === 'GET') {
     return ok(mockArticleDraft, config)
   }
 
-  if (path === '/api/v1/articles' && method === 'POST') {
+  if (path === '/api/articles' && method === 'POST') {
     Object.assign(mockArticleDraft, body, {
       autoSavedAt: new Date().toTimeString().slice(0, 5),
     })
@@ -838,7 +838,7 @@ export async function mockRequestHandler(config: AxiosRequestConfig): Promise<Ax
   }
 
   // ==================== Dashboard & Screen ====================
-  if (path === '/api/v1/dashboard/stats' && method === 'GET') {
+  if (path === '/api/dashboard/stats' && method === 'GET') {
     const range = String(params.range || '7d')
     const factor = range === 'today' ? 0.25 : range === '30d' ? 3.8 : 1
     return ok(

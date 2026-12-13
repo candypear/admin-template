@@ -49,20 +49,20 @@ export function setupBusinessCommands(router: Router): void {
     id: 'users',
     label: '用户',
     search: (keyword, signal) =>
-      http.get<SearchResultItem[]>('/api/v1/users/quick-search', { params: { keyword }, signal }),
+      http.get<SearchResultItem[]>('/api/users/quick-search', { params: { keyword }, signal }),
   })
 
   registerSearchProvider({
     id: 'depts',
     label: '科室',
     search: (keyword, signal) =>
-      http.get<SearchResultItem[]>('/api/v1/depts/quick-search', { params: { keyword }, signal }),
+      http.get<SearchResultItem[]>('/api/depts/quick-search', { params: { keyword }, signal }),
   })
 
   registerSearchProvider({
     id: 'messages',
     label: '消息',
     search: (keyword, signal) =>
-      http.get<SearchResultItem[]>('/api/v1/messages/quick-search', { params: { keyword }, signal }),
+      http.get<SearchResultItem[]>('/api/messages/quick-search', { params: { keyword }, signal }),
   })
 }

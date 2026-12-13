@@ -19,7 +19,7 @@ export default {
     more: '更多',
     actions: '操作',
     status: '状态',
-    createdAt: '创建时间',
+    createTime: '创建时间',
     updatedAt: '更新时间',
     backHome: '返回工作台',
     backPrev: '返回上一页',

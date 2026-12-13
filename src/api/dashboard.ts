@@ -30,5 +30,5 @@ export interface DashboardStats {
 
 export const dashboardApi = {
   getStats: (range: 'today' | '7d' | '30d') =>
-    http.get<DashboardStats>('/api/v1/dashboard/stats', { params: { range } }),
+    http.get<DashboardStats>('/api/dashboard/stats', { params: { range } }),
 }

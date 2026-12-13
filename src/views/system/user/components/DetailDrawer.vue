@@ -42,7 +42,7 @@ const emit = defineEmits<{
             <DictTag code="sys_user_status" :value="record.status" />
           </NDescriptionsItem>
           <NDescriptionsItem label="创建时间">
-            <span class="tabular-nums">{{ record.createdAt }}</span>
+            <span class="tabular-nums">{{ record.createTime }}</span>
           </NDescriptionsItem>
           <NDescriptionsItem label="拥有角色" :span="2">
             <div class="flex flex-wrap gap-1.5">

@@ -1,21 +1,22 @@
 import type { AxiosResponse } from 'axios'
 import { http } from './index'
 
+export type EntityId = string | number
+
 export interface PageResult<T> {
-  list: T[]
+  records: T[]
   total: number
-  page: number
-  pageSize: number
+  current: number
+  size: number
 }
 
 export interface CrudApi<T, Query = Record<string, unknown>, Form = Partial<T>> {
   list: (params?: Query) => Promise<PageResult<T>>
-  detail: (id: string | number) => Promise<T>
+  detail: (id: EntityId) => Promise<T>
   create: (data: Form) => Promise<T>
-  update: (id: string | number, data: Form) => Promise<T>
-  patch: (id: string | number, data: Partial<Form>) => Promise<T>
-  remove: (id: string | number) => Promise<void>
-  batchRemove: (ids: Array<string | number>) => Promise<void>
+  update: (id: EntityId, data: Form) => Promise<T>
+  remove: (id: EntityId) => Promise<void>
+  batchRemove: (ids: EntityId[]) => Promise<void>
   exportFile: (payload?: Record<string, unknown>) => Promise<AxiosResponse<Blob>>
 }
 
@@ -24,12 +25,11 @@ export function createCrudApi<T, Query = Record<string, unknown>, Form = Partial
 ): CrudApi<T, Query, Form> {
   return {
     list: (params?: Query) => http.get<PageResult<T>>(baseUrl, { params }),
-    detail: (id: string | number) => http.get<T>(`${baseUrl}/${id}`),
+    detail: (id: EntityId) => http.get<T>(`${baseUrl}/${id}`),
     create: (data: Form) => http.post<T>(baseUrl, data),
-    update: (id: string | number, data: Form) => http.put<T>(`${baseUrl}/${id}`, data),
-    patch: (id: string | number, data: Partial<Form>) => http.patch<T>(`${baseUrl}/${id}`, data),
-    remove: (id: string | number) => http.delete<void>(`${baseUrl}/${id}`),
-    batchRemove: (ids: Array<string | number>) =>
+    update: (id: EntityId, data: Form) => http.put<T>(`${baseUrl}/${id}`, data),
+    remove: (id: EntityId) => http.delete<void>(`${baseUrl}/${id}`),
+    batchRemove: (ids: EntityId[]) =>
       http.delete<void>(`${baseUrl}/batch`, { data: { ids } }),
     exportFile: (payload?: Record<string, unknown>) =>
       http.post<AxiosResponse<Blob>>(`${baseUrl}/export`, payload, { responseType: 'blob' }),

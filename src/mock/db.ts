@@ -15,7 +15,7 @@ export interface MockUser {
   roleIds: string[]
   roleNames: string[]
   status: number
-  createdAt: string
+  createTime: string
   remark?: string
 }
 
@@ -32,7 +32,7 @@ export interface MockRole {
   memberCount: number
   isSuper?: boolean
   remark?: string
-  createdAt: string
+  createTime: string
 }
 
 export interface MockDept {
@@ -46,7 +46,7 @@ export interface MockDept {
   status: number
   deptType: string
   remark?: string
-  createdAt: string
+  createTime: string
 }
 
 export interface MockDictType {
@@ -69,7 +69,7 @@ export interface MockMessageRecord {
   totalCount: number
   status: 'sent' | 'withdrawn'
   senderName: string
-  createdAt: string
+  createTime: string
   unreadUsers: Array<{ id: string; name: string; deptName: string }>
 }
 
@@ -289,16 +289,16 @@ export const mockMenus: MenuNode[] = [
 ]
 
 export const mockDepts: MockDept[] = [
-  { id: 'd-root', parentId: null, name: '中心医院总部', code: 'HQ_001', leaderName: '陈明远', phone: '021-88001000', sort: 1, status: 1, deptType: 'hq', createdAt: '2025-01-01 09:00' },
-  { id: 'd-clinical', parentId: 'd-root', name: '临床医疗中心', code: 'CLINIC_01', leaderName: '林志强', phone: '021-88001010', sort: 1, status: 1, deptType: 'medical', createdAt: '2025-01-02 09:00' },
-  { id: 'd-cardio', parentId: 'd-clinical', name: '心血管内科', code: 'CARDIO_01', leaderName: '张伟', phone: '021-88001011', sort: 1, status: 1, deptType: 'medical', createdAt: '2025-01-03 09:00' },
-  { id: 'd-neuro', parentId: 'd-clinical', name: '神经外科', code: 'NEURO_01', leaderName: '李娜', phone: '021-88001012', sort: 2, status: 1, deptType: 'medical', createdAt: '2025-01-03 09:30' },
-  { id: 'd-tech', parentId: 'd-root', name: '医技检验中心', code: 'TECH_01', leaderName: '周晓清', phone: '021-88001020', sort: 2, status: 1, deptType: 'tech', createdAt: '2025-01-04 09:00' },
-  { id: 'd-imaging', parentId: 'd-tech', name: '医学影像科', code: 'IMG_01', leaderName: '赵敏', phone: '021-88001021', sort: 1, status: 1, deptType: 'tech', createdAt: '2025-01-05 09:00' },
-  { id: 'd-lab', parentId: 'd-tech', name: '临床检验科', code: 'LAB_01', leaderName: '刘洋', phone: '021-88001022', sort: 2, status: 1, deptType: 'tech', createdAt: '2025-01-05 10:00' },
-  { id: 'd-admin', parentId: 'd-root', name: '行政后勤部', code: 'ADMIN_01', leaderName: '王建国', phone: '021-88001030', sort: 3, status: 1, deptType: 'admin', createdAt: '2025-01-06 09:00' },
-  { id: 'd-info', parentId: 'd-admin', name: '信息中心', code: 'INFO_01', leaderName: '陈磊', phone: '021-88001031', sort: 1, status: 1, deptType: 'admin', createdAt: '2025-01-07 09:00' },
-  { id: 'd-finance', parentId: 'd-admin', name: '财务科', code: 'FIN_01', leaderName: '王强', phone: '021-88001032', sort: 2, status: 1, deptType: 'admin', createdAt: '2025-01-07 10:00' },
+  { id: 'd-root', parentId: null, name: '中心医院总部', code: 'HQ_001', leaderName: '陈明远', phone: '021-88001000', sort: 1, status: 1, deptType: 'hq', createTime: '2025-01-01 09:00' },
+  { id: 'd-clinical', parentId: 'd-root', name: '临床医疗中心', code: 'CLINIC_01', leaderName: '林志强', phone: '021-88001010', sort: 1, status: 1, deptType: 'medical', createTime: '2025-01-02 09:00' },
+  { id: 'd-cardio', parentId: 'd-clinical', name: '心血管内科', code: 'CARDIO_01', leaderName: '张伟', phone: '021-88001011', sort: 1, status: 1, deptType: 'medical', createTime: '2025-01-03 09:00' },
+  { id: 'd-neuro', parentId: 'd-clinical', name: '神经外科', code: 'NEURO_01', leaderName: '李娜', phone: '021-88001012', sort: 2, status: 1, deptType: 'medical', createTime: '2025-01-03 09:30' },
+  { id: 'd-tech', parentId: 'd-root', name: '医技检验中心', code: 'TECH_01', leaderName: '周晓清', phone: '021-88001020', sort: 2, status: 1, deptType: 'tech', createTime: '2025-01-04 09:00' },
+  { id: 'd-imaging', parentId: 'd-tech', name: '医学影像科', code: 'IMG_01', leaderName: '赵敏', phone: '021-88001021', sort: 1, status: 1, deptType: 'tech', createTime: '2025-01-05 09:00' },
+  { id: 'd-lab', parentId: 'd-tech', name: '临床检验科', code: 'LAB_01', leaderName: '刘洋', phone: '021-88001022', sort: 2, status: 1, deptType: 'tech', createTime: '2025-01-05 10:00' },
+  { id: 'd-admin', parentId: 'd-root', name: '行政后勤部', code: 'ADMIN_01', leaderName: '王建国', phone: '021-88001030', sort: 3, status: 1, deptType: 'admin', createTime: '2025-01-06 09:00' },
+  { id: 'd-info', parentId: 'd-admin', name: '信息中心', code: 'INFO_01', leaderName: '陈磊', phone: '021-88001031', sort: 1, status: 1, deptType: 'admin', createTime: '2025-01-07 09:00' },
+  { id: 'd-finance', parentId: 'd-admin', name: '财务科', code: 'FIN_01', leaderName: '王强', phone: '021-88001032', sort: 2, status: 1, deptType: 'admin', createTime: '2025-01-07 10:00' },
 ]
 
 export const mockRoles: MockRole[] = [
@@ -315,7 +315,7 @@ export const mockRoles: MockRole[] = [
     memberCount: 2,
     isSuper: true,
     remark: '拥有系统全量功能与数据权限，禁止删除或停用',
-    createdAt: '2025-01-01 09:00',
+    createTime: '2025-01-01 09:00',
   },
   {
     id: 'r-operator',
@@ -334,7 +334,7 @@ export const mockRoles: MockRole[] = [
     ],
     memberCount: 4,
     remark: '负责日常用户运营、科室协同与内容发布',
-    createdAt: '2025-02-10 10:30',
+    createTime: '2025-02-10 10:30',
   },
   {
     id: 'r-finance',
@@ -348,7 +348,7 @@ export const mockRoles: MockRole[] = [
     permissionCodes: ['system:user:list', 'system:user:export'],
     memberCount: 2,
     remark: '查看本部门人员及导出报表审核',
-    createdAt: '2025-03-15 14:20',
+    createTime: '2025-03-15 14:20',
   },
   {
     id: 'r-user',
@@ -362,21 +362,21 @@ export const mockRoles: MockRole[] = [
     permissionCodes: [],
     memberCount: 6,
     remark: '基础工作台与个人消息查看权限',
-    createdAt: '2025-04-01 09:00',
+    createTime: '2025-04-01 09:00',
   },
 ]
 
 export const mockUsers: MockUser[] = [
-  { id: 'u-1', username: 'admin', name: '陈明远', phone: '13800138001', email: 'admin@adminpro.cn', avatar: '', deptId: 'd-root', deptName: '中心医院总部', roleIds: ['r-super'], roleNames: ['超级管理员'], status: 1, createdAt: '2026-03-15 10:24', remark: '系统初始化超级管理员' },
-  { id: 'u-2', username: 'zhangwei', name: '张伟', phone: '13800138021', email: 'zhangwei@adminpro.cn', avatar: '', deptId: 'd-cardio', deptName: '心血管内科', roleIds: ['r-super'], roleNames: ['超级管理员'], status: 1, createdAt: '2026-03-15 10:24' },
-  { id: 'u-3', username: 'lina', name: '李娜', phone: '13900134512', email: 'lina@adminpro.cn', avatar: '', deptId: 'd-neuro', deptName: '神经外科', roleIds: ['r-operator'], roleNames: ['运营管理员'], status: 1, createdAt: '2026-03-18 14:05' },
-  { id: 'u-4', username: 'wangqiang', name: '王强', phone: '13600139183', email: 'wangqiang@adminpro.cn', avatar: '', deptId: 'd-finance', deptName: '财务科', roleIds: ['r-finance'], roleNames: ['财务审核'], status: 0, createdAt: '2026-03-20 09:12' },
-  { id: 'u-5', username: 'chenjing', name: '陈静', phone: '13700132290', email: 'chenjing@adminpro.cn', avatar: '', deptId: 'd-info', deptName: '信息中心', roleIds: ['r-operator'], roleNames: ['运营管理员'], status: 1, createdAt: '2026-03-22 16:40' },
-  { id: 'u-6', username: 'liuyang', name: '刘洋', phone: '13500136734', email: 'liuyang@adminpro.cn', avatar: '', deptId: 'd-lab', deptName: '临床检验科', roleIds: ['r-operator'], roleNames: ['运营管理员'], status: 1, createdAt: '2026-03-25 11:18' },
-  { id: 'u-7', username: 'zhaomin', name: '赵敏', phone: '18600133309', email: 'zhaomin@adminpro.cn', avatar: '', deptId: 'd-imaging', deptName: '医学影像科', roleIds: ['r-user'], roleNames: ['普通用户'], status: 0, createdAt: '2026-03-28 17:55' },
-  { id: 'u-8', username: 'linzq', name: '林志强', phone: '13800138810', email: 'linzq@adminpro.cn', avatar: '', deptId: 'd-clinical', deptName: '临床医疗中心', roleIds: ['r-operator'], roleNames: ['运营管理员'], status: 1, createdAt: '2026-04-02 09:15' },
-  { id: 'u-9', username: 'zhouxq', name: '周晓清', phone: '13900138820', email: 'zhouxq@adminpro.cn', avatar: '', deptId: 'd-tech', deptName: '医技检验中心', roleIds: ['r-finance'], roleNames: ['财务审核'], status: 1, createdAt: '2026-04-05 11:30' },
-  { id: 'u-10', username: 'wangjg', name: '王建国', phone: '13700138830', email: 'wangjg@adminpro.cn', avatar: '', deptId: 'd-admin', deptName: '行政后勤部', roleIds: ['r-user'], roleNames: ['普通用户'], status: 1, createdAt: '2026-04-08 15:20' },
+  { id: 'u-1', username: 'admin', name: '陈明远', phone: '13800138001', email: 'admin@adminpro.cn', avatar: '', deptId: 'd-root', deptName: '中心医院总部', roleIds: ['r-super'], roleNames: ['超级管理员'], status: 1, createTime: '2026-03-15 10:24', remark: '系统初始化超级管理员' },
+  { id: 'u-2', username: 'zhangwei', name: '张伟', phone: '13800138021', email: 'zhangwei@adminpro.cn', avatar: '', deptId: 'd-cardio', deptName: '心血管内科', roleIds: ['r-super'], roleNames: ['超级管理员'], status: 1, createTime: '2026-03-15 10:24' },
+  { id: 'u-3', username: 'lina', name: '李娜', phone: '13900134512', email: 'lina@adminpro.cn', avatar: '', deptId: 'd-neuro', deptName: '神经外科', roleIds: ['r-operator'], roleNames: ['运营管理员'], status: 1, createTime: '2026-03-18 14:05' },
+  { id: 'u-4', username: 'wangqiang', name: '王强', phone: '13600139183', email: 'wangqiang@adminpro.cn', avatar: '', deptId: 'd-finance', deptName: '财务科', roleIds: ['r-finance'], roleNames: ['财务审核'], status: 0, createTime: '2026-03-20 09:12' },
+  { id: 'u-5', username: 'chenjing', name: '陈静', phone: '13700132290', email: 'chenjing@adminpro.cn', avatar: '', deptId: 'd-info', deptName: '信息中心', roleIds: ['r-operator'], roleNames: ['运营管理员'], status: 1, createTime: '2026-03-22 16:40' },
+  { id: 'u-6', username: 'liuyang', name: '刘洋', phone: '13500136734', email: 'liuyang@adminpro.cn', avatar: '', deptId: 'd-lab', deptName: '临床检验科', roleIds: ['r-operator'], roleNames: ['运营管理员'], status: 1, createTime: '2026-03-25 11:18' },
+  { id: 'u-7', username: 'zhaomin', name: '赵敏', phone: '18600133309', email: 'zhaomin@adminpro.cn', avatar: '', deptId: 'd-imaging', deptName: '医学影像科', roleIds: ['r-user'], roleNames: ['普通用户'], status: 0, createTime: '2026-03-28 17:55' },
+  { id: 'u-8', username: 'linzq', name: '林志强', phone: '13800138810', email: 'linzq@adminpro.cn', avatar: '', deptId: 'd-clinical', deptName: '临床医疗中心', roleIds: ['r-operator'], roleNames: ['运营管理员'], status: 1, createTime: '2026-04-02 09:15' },
+  { id: 'u-9', username: 'zhouxq', name: '周晓清', phone: '13900138820', email: 'zhouxq@adminpro.cn', avatar: '', deptId: 'd-tech', deptName: '医技检验中心', roleIds: ['r-finance'], roleNames: ['财务审核'], status: 1, createTime: '2026-04-05 11:30' },
+  { id: 'u-10', username: 'wangjg', name: '王建国', phone: '13700138830', email: 'wangjg@adminpro.cn', avatar: '', deptId: 'd-admin', deptName: '行政后勤部', roleIds: ['r-user'], roleNames: ['普通用户'], status: 1, createTime: '2026-04-08 15:20' },
 ]
 
 export const mockDictTypes: MockDictType[] = [
@@ -430,7 +430,7 @@ export const mockMessagesAll: MockMessageRecord[] = [
     totalCount: 186,
     status: 'sent',
     senderName: '陈明远',
-    createdAt: '2026-11-22 10:00',
+    createTime: '2026-11-22 10:00',
     unreadUsers: [],
   },
   {
@@ -444,7 +444,7 @@ export const mockMessagesAll: MockMessageRecord[] = [
     totalCount: 35,
     status: 'sent',
     senderName: '李娜',
-    createdAt: '2026-11-20 09:30',
+    createTime: '2026-11-20 09:30',
     unreadUsers: [
       { id: 'u-2', name: '张伟', deptName: '心血管内科' },
       { id: 'u-8', name: '林志强', deptName: '临床医疗中心' },
@@ -461,7 +461,7 @@ export const mockMessagesAll: MockMessageRecord[] = [
     totalCount: 186,
     status: 'sent',
     senderName: '陈静',
-    createdAt: '2026-11-19 15:45',
+    createTime: '2026-11-19 15:45',
     unreadUsers: [
       { id: 'u-4', name: '王强', deptName: '财务科' },
       { id: 'u-7', name: '赵敏', deptName: '医学影像科' },
@@ -478,7 +478,7 @@ export const mockMessagesAll: MockMessageRecord[] = [
     totalCount: 12,
     status: 'sent',
     senderName: '陈明远',
-    createdAt: '2026-11-17 11:20',
+    createTime: '2026-11-17 11:20',
     unreadUsers: [],
   },
   {
@@ -492,18 +492,18 @@ export const mockMessagesAll: MockMessageRecord[] = [
     totalCount: 186,
     status: 'withdrawn',
     senderName: '王建国',
-    createdAt: '2026-11-16 09:00',
+    createTime: '2026-11-16 09:00',
     unreadUsers: [],
   },
 ]
 
 export const mockMyNotices: UserNoticeItem[] = [
-  { id: 'mn-1', title: '您的角色权限已更新', summary: '超级管理员为您配置了「运营管理员」最新权限...', category: 'notice', senderName: '陈明远', createdAt: '5分钟前', read: false, actionPath: '/system/role' },
-  { id: 'mn-2', title: '待审批：华东区采购申请', summary: '申请人：李娜 · 金额 ¥18,500', category: 'todo', senderName: '李娜', createdAt: '20分钟前', read: false, actionPath: '/message' },
-  { id: 'mn-3', title: '本周日系统例行升级通知', summary: '预计维护时间 02:00-04:00，请提前保存数据...', category: 'announcement', senderName: '信息中心', createdAt: '2小时前', read: false, actionPath: '/message' },
-  { id: 'mn-4', title: '新入职人员账号待审核 (2人)', summary: '临床医疗中心提交了新入职医护账号开通申请', category: 'todo', senderName: '林志强', createdAt: '3小时前', read: false, actionPath: '/system/user' },
-  { id: 'mn-5', title: '字典缓存已刷新同步', summary: '用户状态与科室类型字典已更新至最新版本', category: 'notice', senderName: '系统服务', createdAt: '昨天 19:20', read: false, actionPath: '/system/dict' },
-  { id: 'mn-6', title: '月度数据归档已完成', summary: '2026年11月业务报表已归档至数据中心...', category: 'notice', senderName: '系统服务', createdAt: '昨天 18:00', read: true, actionPath: '/dashboard' },
+  { id: 'mn-1', title: '您的角色权限已更新', summary: '超级管理员为您配置了「运营管理员」最新权限...', category: 'notice', senderName: '陈明远', createTime: '5分钟前', read: false, actionPath: '/system/role' },
+  { id: 'mn-2', title: '待审批：华东区采购申请', summary: '申请人：李娜 · 金额 ¥18,500', category: 'todo', senderName: '李娜', createTime: '20分钟前', read: false, actionPath: '/message' },
+  { id: 'mn-3', title: '本周日系统例行升级通知', summary: '预计维护时间 02:00-04:00，请提前保存数据...', category: 'announcement', senderName: '信息中心', createTime: '2小时前', read: false, actionPath: '/message' },
+  { id: 'mn-4', title: '新入职人员账号待审核 (2人)', summary: '临床医疗中心提交了新入职医护账号开通申请', category: 'todo', senderName: '林志强', createTime: '3小时前', read: false, actionPath: '/system/user' },
+  { id: 'mn-5', title: '字典缓存已刷新同步', summary: '用户状态与科室类型字典已更新至最新版本', category: 'notice', senderName: '系统服务', createTime: '昨天 19:20', read: false, actionPath: '/system/dict' },
+  { id: 'mn-6', title: '月度数据归档已完成', summary: '2026年11月业务报表已归档至数据中心...', category: 'notice', senderName: '系统服务', createTime: '昨天 18:00', read: true, actionPath: '/dashboard' },
 ]
 
 export const mockArticleDraft: MockArticle = {

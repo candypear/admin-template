@@ -24,7 +24,7 @@ const roleOptions = ref<Array<{ label: string; value: string }>>([])
 
 onMounted(async () => {
   const res = await roleApi.list()
-  roleOptions.value = res.list.map((r) => ({ label: r.name, value: r.id }))
+  roleOptions.value = res.records.map((r) => ({ label: r.name, value: r.id }))
 })
 
 watch(

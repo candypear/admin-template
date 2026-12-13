@@ -11,7 +11,7 @@ export interface MessageManageItem {
   totalCount: number
   status: 'sent' | 'withdrawn'
   senderName: string
-  createdAt: string
+  createTime: string
   unreadUsers: Array<{ id: string; name: string; deptName: string }>
 }
 
@@ -25,9 +25,9 @@ export interface PublishMessageForm {
 
 export const messageApi = {
   list: (params?: Record<string, unknown>) =>
-    http.get<PageResult<MessageManageItem>>('/api/v1/messages', { params }),
-  publish: (data: PublishMessageForm) => http.post<MessageManageItem>('/api/v1/messages', data),
-  withdraw: (id: string) => http.post<MessageManageItem>(`/api/v1/messages/${id}/withdraw`),
-  republish: (id: string) => http.post<MessageManageItem>(`/api/v1/messages/${id}/republish`),
-  remove: (id: string) => http.delete<void>(`/api/v1/messages/${id}`),
+    http.get<PageResult<MessageManageItem>>('/api/messages', { params }),
+  publish: (data: PublishMessageForm) => http.post<MessageManageItem>('/api/messages', data),
+  withdraw: (id: string) => http.post<MessageManageItem>(`/api/messages/${id}/withdraw`),
+  republish: (id: string) => http.post<MessageManageItem>(`/api/messages/${id}/republish`),
+  remove: (id: string) => http.delete<void>(`/api/messages/${id}`),
 }

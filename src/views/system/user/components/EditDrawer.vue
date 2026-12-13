@@ -84,7 +84,7 @@ const deptTreeOptions = computed<DeptTreeOption[]>(() => {
 onMounted(async () => {
   const [deptList, roleRes] = await Promise.all([deptApi.listAll(), roleApi.list()])
   depts.value = deptList
-  roleOptions.value = roleRes.list.map((r) => ({ label: r.name, value: r.id }))
+  roleOptions.value = roleRes.records.map((r) => ({ label: r.name, value: r.id }))
 })
 
 watch(

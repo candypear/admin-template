@@ -129,11 +129,98 @@ interface RetryableConfig extends InternalAxiosRequestConfig {
   _silent?: boolean
 }
 
+async function handleUnauthorizedRetry(originalConfig: RetryableConfig): Promise<unknown> {
+  originalConfig._retry = true
+
+  if (isRefreshing) {
+    return new Promise((resolve, reject) => {
+      pendingQueue.push({
+        resolve: (newToken: string) => {
+          originalConfig.headers = originalConfig.headers || {}
+          originalConfig.headers.Authorization = `Bearer ${newToken}`
+          resolve(axiosInstance.request(originalConfig))
+        },
+        reject,
+      })
+    })
+  }
+
+  isRefreshing = true
+  try {
+    const newToken = await performRefreshToken()
+    processQueue(null, newToken)
+    originalConfig.headers = originalConfig.headers || {}
+    originalConfig.headers.Authorization = `Bearer ${newToken}`
+    return axiosInstance.request(originalConfig)
+  } catch (refreshErr) {
+    processQueue(refreshErr, null)
+    tokenBridge?.onAuthExpired()
+    notifySessionExpiredOnce()
+    return Promise.reject(refreshErr)
+  } finally {
+    isRefreshing = false
+  }
+}
+
+async function handleApiFailure(
+  err: unknown,
+  originalConfig?: RetryableConfig,
+  httpStatus?: number,
+): Promise<never> {
+  if (err instanceof ApiError) {
+    if (
+      (err.code === 401 || httpStatus === 401) &&
+      originalConfig &&
+      !originalConfig._retry &&
+      !originalConfig.url?.includes(apiConfig.authEndpoints.refresh)
+    ) {
+      return (await handleUnauthorizedRetry(originalConfig)) as never
+    }
+    if (!originalConfig?._silent) {
+      const displayMsg = err.traceId ? `${err.message} (Trace: ${err.traceId})` : err.message
+      discrete.message.error(displayMsg)
+    }
+    return Promise.reject(err)
+  }
+
+  const axiosErr = err as AxiosError
+  const status = httpStatus ?? axiosErr?.response?.status
+
+  let message = axiosErr?.message || '网络请求异常'
+  let traceId: string | undefined
+  let code: number | string = status ?? -1
+
+  const resData = axiosErr?.response?.data as Record<string, unknown> | undefined
+  if (resData && typeof resData === 'object') {
+    const { messageField, traceIdField, codeField } = apiConfig.responseAdapter
+    if (resData[messageField]) message = String(resData[messageField])
+    if (traceIdField && resData[traceIdField]) traceId = String(resData[traceIdField])
+    if (resData[codeField] !== undefined) code = resData[codeField] as number | string
+  }
+
+  if (
+    (status === 401 || code === 401) &&
+    originalConfig &&
+    !originalConfig._retry &&
+    !originalConfig.url?.includes(apiConfig.authEndpoints.refresh)
+  ) {
+    return (await handleUnauthorizedRetry(originalConfig)) as never
+  }
+
+  if (!originalConfig?._silent) {
+    const displayMsg = traceId ? `${message} (Trace: ${traceId})` : message
+    discrete.message.error(displayMsg)
+  }
+
+  return Promise.reject(new ApiError(message, code, traceId, status))
+}
+
 axiosInstance.interceptors.response.use(
   async (response: AxiosResponse) => {
-    const rt = response.config.responseType
+    const config = response.config as RetryableConfig
+    const rt = config.responseType
     if (rt === 'blob' || rt === 'arraybuffer') {
-      // 若后端在 blob 下载中返回 JSON 错误体，尝试解析并抛错
+      // 若后端在 blob 下载中返回 JSON 错误体，尝试解析并走统一业务码处理（含 code=401 刷新）
       if (
         response.data instanceof Blob &&
         response.data.type &&
@@ -141,73 +228,23 @@ axiosInstance.interceptors.response.use(
       ) {
         const text = await response.data.text()
         const json = JSON.parse(text)
-        return unwrapApiResponse(json)
+        try {
+          return unwrapApiResponse(json)
+        } catch (err) {
+          return handleApiFailure(err, config, response.status)
+        }
       }
       return response
     }
-    return unwrapApiResponse(response.data) as AxiosResponse
+    try {
+      return unwrapApiResponse(response.data) as AxiosResponse
+    } catch (err) {
+      return handleApiFailure(err, config, response.status)
+    }
   },
   async (error: AxiosError) => {
     const originalConfig = error.config as RetryableConfig | undefined
-    const status = error.response?.status
-
-    // 401 并发刷新锁队列
-    if (
-      status === 401 &&
-      originalConfig &&
-      !originalConfig._retry &&
-      !originalConfig.url?.includes(apiConfig.authEndpoints.refresh)
-    ) {
-      originalConfig._retry = true
-
-      if (isRefreshing) {
-        return new Promise((resolve, reject) => {
-          pendingQueue.push({
-            resolve: (newToken: string) => {
-              originalConfig.headers = originalConfig.headers || {}
-              originalConfig.headers.Authorization = `Bearer ${newToken}`
-              resolve(axiosInstance.request(originalConfig))
-            },
-            reject,
-          })
-        })
-      }
-
-      isRefreshing = true
-      try {
-        const newToken = await performRefreshToken()
-        processQueue(null, newToken)
-        originalConfig.headers = originalConfig.headers || {}
-        originalConfig.headers.Authorization = `Bearer ${newToken}`
-        return axiosInstance.request(originalConfig)
-      } catch (refreshErr) {
-        processQueue(refreshErr, null)
-        tokenBridge?.onAuthExpired()
-        notifySessionExpiredOnce()
-        return Promise.reject(refreshErr)
-      } finally {
-        isRefreshing = false
-      }
-    }
-
-    let message = error.message || '网络请求异常'
-    let traceId: string | undefined
-    let code: number | string = status ?? -1
-
-    const resData = error.response?.data as Record<string, unknown> | undefined
-    if (resData && typeof resData === 'object') {
-      const { messageField, traceIdField, codeField } = apiConfig.responseAdapter
-      if (resData[messageField]) message = String(resData[messageField])
-      if (resData[traceIdField]) traceId = String(resData[traceIdField])
-      if (resData[codeField] !== undefined) code = resData[codeField] as number | string
-    }
-
-    if (!originalConfig?._silent) {
-      const displayMsg = traceId ? `${message} (Trace: ${traceId})` : message
-      discrete.message.error(displayMsg)
-    }
-
-    return Promise.reject(new ApiError(message, code, traceId, status))
+    return handleApiFailure(error, originalConfig, error.response?.status)
   },
 )
 
@@ -239,5 +276,5 @@ export const http = {
 export { axiosInstance }
 export { ApiError, setMockHandler } from './adapter'
 export { createCrudApi } from './crud'
-export type { PageResult, CrudApi } from './crud'
+export type { PageResult, CrudApi, EntityId } from './crud'
 export { downloadFile } from './download'

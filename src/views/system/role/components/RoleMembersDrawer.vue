@@ -26,10 +26,10 @@ async function loadData() {
   if (!props.role) return
   const [memList, userRes] = await Promise.all([
     roleApi.getMembers(props.role.id),
-    userApi.list({ page: 1, pageSize: 100 }),
+    userApi.list({ current: 1, size: 100 }),
   ])
   members.value = memList
-  allUsers.value = userRes.list
+  allUsers.value = userRes.records
 }
 
 watch(

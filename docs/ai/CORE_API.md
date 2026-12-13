@@ -27,7 +27,7 @@
   :search-schemas="searchSchemas"
   :request="userApi.list"
   :enable-export="{ filename: '用户列表', serverExport: userApi.exportFile }"
-  :enable-import="{ title: '批量导入用户', templateUrl: '/api/v1/users/import-template', validateRow, submitTask: userApi.importTask, pollTask: userApi.pollImportTask }"
+  :enable-import="{ title: '批量导入用户', templateUrl: '/api/users/import-template', validateRow, submitTask: userApi.importTask, pollTask: userApi.pollImportTask }"
   sync-url
 >
   <template #toolbar-left>
@@ -98,20 +98,20 @@ const { dicts, loading, getLabel } = useDict('sys_user_status', 'dept_type')
 ```ts
 import { createCrudApi, downloadFile, http } from '@/core/http'
 
-// 一行生成标准 RESTful CRUD + 导出接口（自动带 JWT 与 401 并发锁无感刷新），按需补充专项接口
+// 一行生成标准 RESTful CRUD + 导出接口（自动带 JWT 与 401 并发锁无感刷新，兼容 HTTP 200 + code=401），按需补充专项接口
 export const userApi = {
-  ...createCrudApi<UserItem, UserQuery, UserForm>('/api/v1/users'),
-  assignRoles: (id: string, roleIds: string[]) => http.put(`/api/v1/users/${id}/roles`, { roleIds }),
-  batchAssignRoles: (payload: { userIds: string[]; roleIds: string[]; mode: 'append' | 'replace' }) =>
-    http.post('/api/v1/users/batch-roles', payload),
-  importTask: (payload: ImportTaskPayload) => http.post<{ taskId: string }>('/api/v1/users/import', payload),
-  pollImportTask: (taskId: string) => http.get<ImportTaskProgress>(`/api/v1/users/import/${taskId}`),
+  ...createCrudApi<UserItem, UserQuery, UserForm>('/api/users'),
+  assignRoles: (id: EntityId, roleIds: EntityId[]) => http.put(`/api/users/${id}/roles`, { roleIds }),
+  batchAssignRoles: (payload: { userIds: EntityId[]; roleIds: EntityId[]; mode: 'append' | 'replace' }) =>
+    http.post('/api/users/batch-roles', payload),
+  importTask: (payload: ImportTaskPayload) => http.post<{ taskId: string }>('/api/users/import', payload),
+  pollImportTask: (taskId: string) => http.get<ImportTaskProgress>(`/api/users/import/${taskId}`),
   quickSearch: (keyword: string, signal?: AbortSignal) =>
-    http.get<SearchResultItem[]>('/api/v1/users/quick-search', { params: { keyword }, signal }),
+    http.get<SearchResultItem[]>('/api/users/quick-search', { params: { keyword }, signal }),
 }
 
 // 后端流式下载（自动处理 Content-Disposition 中文名、401 刷新重试与 Blob 报错解析）
-await downloadFile('/api/v1/users/export', { method: 'POST', data: exportPayload })
+await downloadFile('/api/users/export', { method: 'POST', data: exportPayload })
 ```
 
 ```ts

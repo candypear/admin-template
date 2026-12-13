@@ -142,7 +142,7 @@ function goMessageCenter() {
                 <span class="truncate text-xs font-medium" :class="item.read ? 'text-fg-muted' : 'text-fg'">
                   {{ item.title }}
                 </span>
-                <span class="tabular-nums shrink-0 text-[11px] text-fg-muted">{{ item.createdAt }}</span>
+                <span class="tabular-nums shrink-0 text-[11px] text-fg-muted">{{ item.createTime }}</span>
               </div>
               <p class="mt-0.5 line-clamp-1 text-xs text-fg-muted">{{ item.summary }}</p>
             </div>

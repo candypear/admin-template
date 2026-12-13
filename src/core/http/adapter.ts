@@ -39,7 +39,7 @@ export function unwrapApiResponse<T = unknown>(payload: unknown): T {
   }
 
   const code = record[codeField] as number | string
-  const traceId = record[traceIdField] as string | undefined
+  const traceId = traceIdField ? (record[traceIdField] as string | undefined) : undefined
   if (code === successCode) {
     return record[dataField] as T
   }

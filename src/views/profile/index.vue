@@ -78,20 +78,20 @@ const loginLogs = ref<
 >([])
 
 onMounted(async () => {
-  loginLogs.value = await http.get('/api/v1/auth/login-logs')
+  loginLogs.value = await http.get('/api/auth/login-logs')
 })
 
 async function handleAvatarChange(val: string | string[] | null) {
   const url = typeof val === 'string' ? val : ''
   profileForm.avatar = url
-  await http.put('/api/v1/auth/profile', { avatar: url })
+  await http.put('/api/auth/profile', { avatar: url })
   authStore.updateUserProfile({ avatar: url })
 }
 
 async function handleSaveProfile() {
   savingProfile.value = true
   try {
-    await http.put('/api/v1/auth/profile', {
+    await http.put('/api/auth/profile', {
       name: profileForm.name,
       phone: profileForm.phone,
       email: profileForm.email,
@@ -111,7 +111,7 @@ async function handleChangePassword() {
   await pwdFormRef.value?.validate()
   savingPwd.value = true
   try {
-    await http.put('/api/v1/auth/password', {
+    await http.put('/api/auth/password', {
       oldPassword: pwdForm.oldPassword,
       newPassword: pwdForm.newPassword,
     })

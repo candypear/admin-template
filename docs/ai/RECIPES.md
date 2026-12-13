@@ -11,8 +11,8 @@
 ### 标准 6 步清单
 1. **先读样板**：读取 `src/views/system/user/` 与 `docs/ai/CORE_API.md`，对齐文件结构与代码风格。
 2. **定义类型与 RESTful API**：
-   - 创建 `src/views/<module>/types.ts`（实体 `Item`、查询 `Query`、表单 `Form`）；
-   - 创建 `src/api/<module>.ts`，使用 `createCrudApi<Item, Query, Form>('/api/v1/<resource>')`。
+   - 创建 `src/views/<module>/types.ts`（实体 `Item` 含主键 `id` 与 `createTime`、查询 `Query` 含 `current`/`size`、表单 `Form`）；
+   - 创建 `src/api/<module>.ts`，使用 `createCrudApi<Item, Query, Form>('/api/<resource>')`（路径不带 `/v1`）。
 3. **补齐 Mock（若 `app.config.ts` 开启 Mock）**：
    - 创建 `src/mock/<module>.ts` 并注册到 Mock 入口，提供分页查询、增删改查、详情、导出/导入演示数据；
    - 若涉及新枚举状态，同步在字典 Mock 中补充字典类型与字典项。
@@ -56,7 +56,7 @@
 
 ### 标准 4 步清单
 1. **配置环境与代理**：更新 `.env.development` / `.env.production` 中的 `VITE_API_BASE_URL` 与 `vite.config.ts` 的 `server.proxy`；在 `src/config/app.config.ts` 中将 `enableMock` 设为 `false`（若渐进联调则保持 `enableMock: true` 并在 `mockModules` 中逐模块关闭）。
-2. **对齐响应结构与双 Token 刷新路径**：在 **`src/config/api.config.ts`** 中配置响应解包字段映射（`codeField`、`dataField`、`messageField`、`traceIdField`、`successCode`）与登录/刷新/登出 Endpoint 及 Token 字段名（自动注入 `@/core/http` 与 `@/core/auth`，无需修改受保护的 `src/core/`）。
+2. **对齐响应结构与双 Token 刷新路径**：在 **`src/config/api.config.ts`** 中确认响应解包字段映射（默认 `{ code, data, message }`、`successCode: 200`）与登录/刷新/登出 Endpoint（`/api/auth/...`）及 Token 字段名（自动注入 `@/core/http` 与 `@/core/auth`，无需修改受保护的 `src/core/`）。
 3. **配置上传适配器**：在 **`src/config/api.config.ts`** 的 `uploadAdapter` 中切换为真实表单直传接口或预签名 URL（OSS/MinIO/S3）直传逻辑（自动注入 `ProUpload`）。
 4. **验证联调闭环**：验证登录 → `accessToken` 过期并发 401 自动无感刷新 → 字典加载 → 导出流式下载 → 异步导入任务轮询。
 
@@ -64,47 +64,50 @@
 
 ## 剧本 4：`integrate-fullstack-workspace` — 集成到全栈 Vibe Coding 仓库（模式 A）
 
-**适用场景**：新业务系统同时包含你的后端工程（`backend/`）、全栈协作文档（`docs/工作流.md`、`prd.md`、`api.md`、`todo.md`）与本前端模板（`frontend/`）。
+**适用场景**：新业务系统同时包含你的后端工程（`backend/`）、根目录纯索引 `AGENTS.md`、根目录 `todo.md`（严格 `WIP = 1`）与本前端模板（`frontend/`）。
 
 ### 推荐目录结构
 ```text
 my-business-system/
-├── AGENTS.md               # 根目录总控路由（直接复制下方模板）
+├── AGENTS.md               # 根目录纯索引（Project Map + 4 步 Workflow，不放具体规范）
+├── todo.md                 # 全局任务进度清单（严格 WIP = 1，含 5 要素格式）
 ├── docs/
-│   ├── 工作流.md           # 全栈研发协作流程
-│   ├── prd.md              # 产品需求文档
-│   ├── api.md              # 唯一前后端接口契约（Single Source of Truth）
-│   └── todo.md             # 全局任务进度清单（区分 [BE] / [FE]）
-├── backend/                # 你的后端项目（保留原有的 backend/AGENTS.md）
-└── frontend/               # 克隆本 admin-template 放入此处（保留 frontend/AGENTS.md）
+│   ├── git开发规范.md      # Git 分支、Conventional Commits 与协作规范
+│   └── ...                 # 后端 spec、prd.md、api.md 等按需拆分文档
+├── backend/                # 后端项目
+└── frontend/               # 克隆本 admin-template 放入此处（含 frontend/docs/FRONTEND_SPEC.md）
 ```
 
-### 根目录总控 `AGENTS.md` 开箱模板（直接复制到全栈项目根目录）
+### 根目录 `AGENTS.md` 纯索引模板（遵守纯导航原则）
 
 ```markdown
-# AGENTS.md — 全栈项目总控协作宪法
+# AGENTS.md
 
-## 1. 仓库结构与唯一真理来源
-- `docs/工作流.md`：全栈研发流程与提交/验收步骤，**所有任务必须先读并严格按流程推进**。
-- `docs/prd.md`：产品需求与业务规则来源。
-- `docs/api.md`：前后端唯一接口契约（URL、入参、出参、状态码、字典编码、权限码）。
-- `docs/todo.md`：全局任务拆解与进度追踪（任务以 `[BE]` / `[FE]` 区分，完成后及时勾选）。
-- `backend/`：后端代码目录。
-- `frontend/`：前端管理后台目录（基于 AdminPro 模板）。
+> 本文件仅提供项目地图与标准工作流，具体开发规范与需求请按地图指引查阅对应文档。
 
-## 2. 分层规范路由（禁止混用或越界）
-- **改动 `backend/` 代码时**：必须先阅读并严格遵守 `backend/AGENTS.md`。
-- **改动 `frontend/` 代码时**：必须先阅读并严格遵守 `frontend/AGENTS.md` 与 `frontend/docs/ai/CORE_API.md`（禁止改动受保护基座 `frontend/src/core/`，禁止绕开 `ProTable` / `FormDrawer` / `DictTag` 等封装，禁止硬编码色值）。
+## 🗺️ 项目地图 (Project Map)
 
-## 3. 跨端联调铁律
-1. **契约先行**：新增或修改任何接口，必须先同步更新 `docs/api.md`，再分别实现后端与前端。
-2. **字段零猜测**：前端生成 `frontend/src/api/` 与页面表单/表格时，必须 100% 对齐 `docs/api.md` 的真实字段，不得臆造字段名；响应格式、鉴权路径与上传适配器统一在 `frontend/src/config/api.config.ts` 配置并注入（禁止修改 `frontend/src/core/`）。
-3. **渐进切换 Mock**：后端未就绪的模块可在 `frontend/src/config/app.config.ts` 中通过 `enableMock: true` + `mockModules` 按模块保持 Mock，后端完成一个模块即关闭对应模块 Mock 并完成真接口联调；全量联调完成后将 `enableMock` 置为 `false`。
-4. **双端自检**：后端改完运行后端测试/构建；前端改完必须在 `frontend/` 下运行 `pnpm typecheck` 与 `pnpm lint` 通过后再勾选 `docs/todo.md`。
+* `todo.md`：项目任务清单、当前进度与验收标准（核心入口，严格 `WIP = 1`）。
+* `docs/`：项目详细规范目录（按需读取）：
+  * `docs/api.md`：前后端接口契约。
+  * `docs/git开发规范.md`：Git 分支与提交规范。
+  * `frontend/docs/FRONTEND_SPEC.md`：前端工程规范与组件复用约束。
+  * `frontend/docs/ai/CORE_API.md`：前端核心组件与 API 速查表。
+* `backend/`：后端源代码目录。
+* `frontend/`：前端管理后台目录（基于 AdminPro 模板）。
+
+## 🔄 标准工作流 (Workflow)
+
+每次执行开发任务时，必须严格按以下顺序操作：
+
+1. **读取进度**：先读取根目录 `todo.md`，确认唯一进行中（或待领取）任务（`WIP = 1`）。
+2. **开始开发**：按任务所属端查阅 `docs/` 或 `frontend/docs/FRONTEND_SPEC.md` 完成开发与自检（前端需通过 `pnpm typecheck` 与 `pnpm lint`）。
+3. **勾选任务**：确认满足 `todo.md` 验收条件后，勾选 `- [x]`、更新完成时间并移入已完成区。
+4. **提交 Git**：严格按 `docs/git开发规范.md`（feature 分支 + Conventional Commits）将代码改动与 `todo.md` 一并提交。
 ```
 
 ### 集成后 3 步快速启动
-1. 将本模板复制为 `my-business-system/frontend/`，并在全栈根目录创建上述 `AGENTS.md`；
+1. 将本模板复制为 `my-business-system/frontend/`，并在全栈根目录按上方纯索引模板创建 `AGENTS.md` 与 `todo.md`；
 2. 按剧本 2（`init-new-project`）修改 `frontend/src/config/app.config.ts` 与 `theme.config.ts`（站点名、品牌色、`enableMock` / `mockModules` 开关）；
-3. 让 AI 对照 `docs/api.md` 一次性配置好 `frontend/src/config/api.config.ts` 与 `frontend/vite.config.ts` 代理，即可按你的 `工作流.md` 顺滑进入全栈业务开发。
+3. 让 AI 对照后端接口契约（默认已对齐 `Result` `code=200`、HTTP 200 + `code=401` 刷新、`/api/...` 与 `current/size/records` 分页）配置 `frontend/src/config/api.config.ts` 与 `frontend/vite.config.ts` 代理，即可进入全栈业务开发。
 

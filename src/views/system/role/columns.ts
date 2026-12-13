@@ -55,10 +55,10 @@ export function createRoleColumns(actions: {
         ),
     },
     {
-      key: 'createdAt',
+      key: 'createTime',
       title: '创建时间',
       width: 150,
-      render: (row) => h('span', { class: 'tabular-nums text-fg-muted' }, row.createdAt),
+      render: (row) => h('span', { class: 'tabular-nums text-fg-muted' }, row.createTime),
     },
     {
       key: 'actions',

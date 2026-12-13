@@ -10,7 +10,8 @@ export interface DeptItem {
   deptType: string
   memberCount: number
   remark?: string
-  createdAt: string
+  createTime: string
+  updateTime?: string
   children?: DeptItem[]
 }
 

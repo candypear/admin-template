@@ -4,7 +4,7 @@ import { http } from '@/core/http'
 export type DictTone = 'success' | 'warning' | 'error' | 'info' | 'default'
 
 export interface DictItemOption {
-  id: string
+  id: string | number
   dictCode: string
   label: string
   value: string | number
@@ -23,7 +23,7 @@ async function fetchDictByCode(code: string): Promise<DictItemOption[]> {
   if (existingPromise) return existingPromise
 
   const promise = http
-    .get<DictItemOption[]>(`/api/v1/dicts/items/by-code/${encodeURIComponent(code)}`)
+    .get<DictItemOption[]>(`/api/dicts/items/by-code/${encodeURIComponent(code)}`)
     .then((items) => {
       dictCache[code] = items
       return items

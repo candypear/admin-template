@@ -6,12 +6,12 @@ import { discrete } from '@/core/theme/discrete'
 export type NoticeCategory = 'notice' | 'todo' | 'announcement'
 
 export interface UserNoticeItem {
-  id: string
+  id: string | number
   title: string
   summary: string
   category: NoticeCategory
   senderName: string
-  createdAt: string
+  createTime: string
   read: boolean
   actionPath?: string
 }
@@ -39,10 +39,10 @@ export const useNotificationStore = defineStore('admin-notification', () => {
     if (!silent) loading.value = true
     try {
       const prevIds = new Set(items.value.map((i) => i.id))
-      const res = await http.get<{ list: UserNoticeItem[] }>('/api/v1/messages/mine', {
+      const res = await http.get<{ records: UserNoticeItem[] }>('/api/messages/mine', {
         _silent: true,
       })
-      const incoming = res.list || []
+      const incoming = res.records || []
       if (items.value.length > 0) {
         const brandNew = incoming.filter((n) => !n.read && !prevIds.has(n.id))
         if (brandNew.length > 0 && brandNew[0]) {
@@ -61,15 +61,15 @@ export const useNotificationStore = defineStore('admin-notification', () => {
     }
   }
 
-  async function markRead(id: string) {
+  async function markRead(id: string | number) {
     const target = items.value.find((i) => i.id === id)
     if (!target || target.read) return
-    await http.post(`/api/v1/messages/${id}/read`, {}, { _silent: true })
+    await http.post(`/api/messages/${id}/read`, {}, { _silent: true })
     target.read = true
   }
 
   async function markAllRead() {
-    await http.post('/api/v1/messages/read-all', {}, { _silent: true })
+    await http.post('/api/messages/read-all', {}, { _silent: true })
     items.value.forEach((i) => {
       i.read = true
     })
@@ -77,7 +77,7 @@ export const useNotificationStore = defineStore('admin-notification', () => {
   }
 
   async function clearRead() {
-    await http.delete('/api/v1/messages/clear-read', { _silent: true })
+    await http.delete('/api/messages/clear-read', { _silent: true })
     items.value = items.value.filter((i) => !i.read)
     discrete.message.success('已清空已读消息')
   }

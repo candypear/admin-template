@@ -76,10 +76,10 @@ export function createUserColumns(actions: {
       render: (row) => h(DictTag, { code: 'sys_user_status', value: row.status }),
     },
     {
-      key: 'createdAt',
+      key: 'createTime',
       title: '创建时间',
       width: 150,
-      render: (row) => h('span', { class: 'tabular-nums text-fg-muted' }, row.createdAt),
+      render: (row) => h('span', { class: 'tabular-nums text-fg-muted' }, row.createTime),
     },
     {
       key: 'actions',
